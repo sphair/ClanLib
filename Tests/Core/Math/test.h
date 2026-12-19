@@ -29,6 +29,10 @@
 
 #include <ClanLib/core.h>
 
+#if __cplusplus >= 202002L && __has_include(<source_location>)
+#include <source_location>
+#endif
+
 using namespace clan;
 
 #ifndef WIN32
@@ -95,7 +99,11 @@ private:
 	void test_bigint();
 	void test_half_float();
 	void test_rotate_and_get_euler(clan::EulerOrder order);
+#ifdef __cpp_lib_source_location
+	void fail(const std::source_location &location = std::source_location::current());
+#else
 	void fail();
+#endif
 	void test_quaternion_euler(clan::EulerOrder order);
 
 };

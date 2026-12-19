@@ -88,10 +88,18 @@ int TestApp::main()
 	return 0;
 }
 
-void TestApp::fail(void)
+#ifdef __cpp_lib_source_location
+void TestApp::fail(const std::source_location &location)
+{
+	Console::write_line(std::string("    failed at ") + location.file_name() + ":" + std::to_string(location.line()));
+	throw Exception("Failed Test");
+}
+#else
+void TestApp::fail()
 {
 	throw Exception("Failed Test");
 }
+#endif
 
 
 

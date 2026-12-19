@@ -30,6 +30,7 @@
 #include "test.h"
 
 #include <cmath>
+#include <cstdio>
 
 void TestApp::test_quaternion_f()
 {
@@ -112,5 +113,10 @@ void TestApp::check_float(float value, float target)
 void TestApp::check_double(double value, double target, double tiny)
 {
 	if (!(std::fabs(value - target) <= tiny))	// also fails on NaN
+	{
+		char text[160];
+		std::snprintf(text, sizeof(text), "    %.17g is not within %g of %.17g", value, tiny, target);
+		Console::write_line(text);
 		fail();
+	}
 }

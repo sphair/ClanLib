@@ -30,18 +30,23 @@
 #include "test.h"
 
 #include <cmath>
-#include <iterator>
+#include <cstdio>
 
 namespace
 {
 	// Like Mat3/Mat4::is_equal(), but also fails on NaN
 	template<typename Matrix>
-	bool is_near(const Matrix &first, const Matrix &second, double tiny)
+	bool is_near(const Matrix &expected, const Matrix &actual, double tiny)
 	{
-		for (std::size_t i = 0; i < std::size(first.matrix); i++)
+		for (int i = 0; i < (int)(sizeof(expected.matrix) / sizeof(expected.matrix[0])); i++)
 		{
-			if (!(std::fabs(second.matrix[i] - first.matrix[i]) <= tiny))
+			if (!(std::fabs(actual.matrix[i] - expected.matrix[i]) <= tiny))
+			{
+				char text[160];
+				std::snprintf(text, sizeof(text), "    element %d is %.17g, expected %.17g within %g", i, (double)actual.matrix[i], (double)expected.matrix[i], tiny);
+				Console::write_line(text);
 				return false;
+			}
 		}
 		return true;
 	}

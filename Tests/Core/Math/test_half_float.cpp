@@ -29,6 +29,7 @@
 #include "test.h"
 
 #include <cmath>
+#include <cstdio>
 #include <limits>
 
 namespace
@@ -62,6 +63,24 @@ namespace
 			return std::isnan(a) && std::isnan(b);
 		return a == b && std::signbit(a) == std::signbit(b);
 	}
+
+	void report_float(const char *function, unsigned short hf, float result, float expected)
+	{
+		char text[160];
+		std::snprintf(text, sizeof(text), "    %s(0x%04x) returned %.9g, expected %.9g", function, (unsigned int)hf, result, expected);
+		Console::write_line(text);
+	}
+
+	// expected < 0 means any NaN
+	void report_half(const char *function, float value, unsigned short result, int expected)
+	{
+		char text[160];
+		if (expected < 0)
+			std::snprintf(text, sizeof(text), "    %s(%.9g) returned 0x%04x, expected a NaN", function, value, (unsigned int)result);
+		else
+			std::snprintf(text, sizeof(text), "    %s(%.9g) returned 0x%04x, expected 0x%04x", function, value, (unsigned int)result, (unsigned int)expected);
+		Console::write_line(text);
+	}
 }
 
 void TestApp::test_half_float()
@@ -71,38 +90,40 @@ void TestApp::test_half_float()
 
 	Console::write_line("   Function: float half_to_float(unsigned short hf)");
 	{
+		for (unsigned int i = 0; i < 0x10000; i++)
+		{
+			unsigned short hf = (unsigned short)i;
+			float result = HalfFloat::half_to_float(hf);
+			float expected = half_reference(hf);
+			if (!same_float(result, expected))
+			{
+				report_float("half_to_float", hf, result, expected);
+				fail();
+			}
+		}
+
 		if (HalfFloat::half_to_float(0x3c00) != 1.0f) fail();
 		if (HalfFloat::half_to_float(0xbc00) != -1.0f) fail();
 		if (HalfFloat::half_to_float(0xc000) != -2.0f) fail();
 		if (HalfFloat::half_to_float(0xfc00) != -std::numeric_limits<float>::infinity()) fail();
-
-		for (unsigned int i = 0; i < 0x10000; i++)
-		{
-			unsigned short hf = (unsigned short)i;
-			if (!same_float(HalfFloat::half_to_float(hf), half_reference(hf)))
-				fail();
-		}
 	}
 
 	Console::write_line("   Function: unsigned short float_to_half(float float_value)");
 	{
-		if (HalfFloat::float_to_half(1.0f) != 0x3c00) fail();
-		if (HalfFloat::float_to_half(-2.0f) != 0xc000) fail();
-
 		for (unsigned int i = 0; i < 0x10000; i++)
 		{
 			unsigned short hf = (unsigned short)i;
-			unsigned short result = HalfFloat::float_to_half(half_reference(hf));
-			if (is_half_nan(hf))
+			float value = half_reference(hf);
+			unsigned short result = HalfFloat::float_to_half(value);
+			if (is_half_nan(hf) ? !is_half_nan(result) : result != hf)
 			{
-				if (!is_half_nan(result))
-					fail();
-			}
-			else if (result != hf)
-			{
+				report_half("float_to_half", value, result, is_half_nan(hf) ? -1 : hf);
 				fail();
 			}
 		}
+
+		if (HalfFloat::float_to_half(1.0f) != 0x3c00) fail();
+		if (HalfFloat::float_to_half(-2.0f) != 0xc000) fail();
 	}
 
 	Console::write_line("   Function: float half_to_float_simple(unsigned short hf)");
@@ -115,10 +136,19 @@ void TestApp::test_half_float()
 			if (exponent == 0 || exponent == 31)
 				continue; // Not a 'normal' half-float value
 
-			if (!same_float(HalfFloat::half_to_float_simple(hf), half_reference(hf)))
+			float value = half_reference(hf);
+			float result = HalfFloat::half_to_float_simple(hf);
+			if (!same_float(result, value))
+			{
+				report_float("half_to_float_simple", hf, result, value);
 				fail();
-			if (HalfFloat::float_to_half_simple(half_reference(hf)) != hf)
+			}
+			unsigned short half = HalfFloat::float_to_half_simple(value);
+			if (half != hf)
+			{
+				report_half("float_to_half_simple", value, half, hf);
 				fail();
+			}
 		}
 	}
 
