@@ -92,11 +92,11 @@ void TestApp::test_bigint(void)
 		value.get(result);
 		if (result != 1234ULL)
 			fail();
-		value.set(0xffffffffffffffffULL);
+		value.set(UINT64_C(0xffffffffffffffff));
 		value.get(result);
 		if (result != 0xffffffffffffffffULL)
 			fail();
-		value.set(0x12345678ABCD6543ULL);
+		value.set(UINT64_C(0x12345678ABCD6543));
 		value.get(result);
 		if (result != 0x12345678ABCD6543ULL)
 			fail();
@@ -127,21 +127,21 @@ void TestApp::test_bigint(void)
 
 	Console::write_line("   Function: BigInt set(int64_t) and get(int64_t)");
 	{
-		BigInt value(1234LL);
+		BigInt value(INT64_C(1234));
 		int64_t result;
 		value.get(result);
 		if (result != 1234LL)
 			fail();
 
-		value.set(-1234LL);
+		value.set(-INT64_C(1234));
 		value.get(result);
 		if (result != -1234LL)
 			fail();
-		value.set(0x7fffffffffffffffLL);
+		value.set(INT64_C(0x7fffffffffffffff));
 		value.get(result);
 		if (result != 0x7fffffffffffffffLL)
 			fail();
-		value.set(-0x7fffffffffffffffLL);
+		value.set(-INT64_C(0x7fffffffffffffff));
 		value.get(result);
 		if (result != -0x7fffffffffffffffLL)
 			fail();
