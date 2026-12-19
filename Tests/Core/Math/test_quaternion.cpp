@@ -29,6 +29,8 @@
 
 #include "test.h"
 
+#include <cmath>
+
 void TestApp::test_quaternion_f()
 {
 	Console::write_line(" Header: quaternion.h");
@@ -107,11 +109,8 @@ void TestApp::check_float(float value, float target)
 		fail();
 }
 
-void TestApp::check_double(double value, double target)
+void TestApp::check_double(double value, double target, double tiny)
 {
-	const double tiny = 0.0001;
-	if ((value < (target - tiny)))
-		fail();
-	if ((value > (target + tiny)))
+	if (!(std::fabs(value - target) <= tiny))	// also fails on NaN
 		fail();
 }

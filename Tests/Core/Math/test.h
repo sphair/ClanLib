@@ -73,7 +73,7 @@ public:
 private:
 	void check_normalize_180(float input_angle, float output_angle);
 	void check_float(float value, float target);
-	void check_double(double value, double target);
+	void check_double(double value, double target, double tiny = 0.0001);
 	void test_vector2();
 	void test_vector3();
 	void test_vector4();

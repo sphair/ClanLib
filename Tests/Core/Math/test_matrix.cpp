@@ -29,6 +29,24 @@
 
 #include "test.h"
 
+#include <cmath>
+#include <iterator>
+
+namespace
+{
+	// Like Mat3/Mat4::is_equal(), but also fails on NaN
+	template<typename Matrix>
+	bool is_near(const Matrix &first, const Matrix &second, double tiny)
+	{
+		for (std::size_t i = 0; i < std::size(first.matrix); i++)
+		{
+			if (!(std::fabs(second.matrix[i] - first.matrix[i]) <= tiny))
+				return false;
+		}
+		return true;
+	}
+}
+
 void TestApp::test_matrix(void)
 {
 	Console::write_line(" Header: matrix4x4.h");
@@ -52,7 +70,7 @@ void TestApp::test_matrix_mat3()
 		test_dest.inverse();
 		test_dest = test_dest * test_src;
 
-		if (test_ident != test_dest) fail();
+		if (!is_near(test_ident, test_dest, 1e-12)) fail();
 
 		Mat4d test_4d(test_src);
 		Mat3d test_3d(test_4d);
@@ -113,7 +131,7 @@ void TestApp::test_matrix_mat4()
 		test_dest.inverse();
 		test_dest = test_dest * test_src;
 
-		if (test_ident != test_dest) fail();
+		if (!is_near(test_ident, test_dest, 0.00001)) fail();
 
 	}
 

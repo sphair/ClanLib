@@ -409,7 +409,7 @@ void TestApp::test_vector4(void)
 		testd = testd / Vec4d(1.0, 2.5, 4.5, 2.0);
 
 		if (testd.x != 2.5) fail();
-		if (testd.y != 1.4) fail();
+		check_double(testd.y, 1.4, 1e-12);	// 1.4 is inexact: no == with x87 excess precision
 		if (testd.z != 1.0) fail();
 		if (testd.w != 5.0) fail();
 
@@ -830,7 +830,7 @@ void TestApp::test_vector3(void)
 		testd = testd / Vec3d(1.0, 2.5, 4.5);
 
 		if (testd.x != 2.5) fail();
-		if (testd.y != 1.4) fail();
+		check_double(testd.y, 1.4, 1e-12);	// 1.4 is inexact: no == with x87 excess precision
 		if (testd.z != 1.0) fail();
 
 		Vec3i testi(2, 10, 20);
@@ -1257,7 +1257,7 @@ void TestApp::test_vector2(void)
 		testd = testd / Vec2d(1.0, 2.5);
 
 		if (testd.x != 2.5) fail();
-		if (testd.y != 1.4) fail();
+		check_double(testd.y, 1.4, 1e-12);	// 1.4 is inexact: no == with x87 excess precision
 
 		Vec2i testi(2, 10);
 		testi = testi / Vec2i(1, 2);
