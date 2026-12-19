@@ -35,7 +35,7 @@ int g_bDestructor = 0;
 int main(int argc, char** argv)
 {
 	TestApp program;
-	program.main();
+	return program.main();
 }
 
 int TestApp::main()
